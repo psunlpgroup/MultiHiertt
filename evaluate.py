@@ -72,7 +72,7 @@ def evaluation_prediction_result(span_selection_json_in, program_generation_json
     prediction_dict = combine_predictions(span_selection_json_in, program_generation_json_in, test_file_json_in, output_dir)
 
     if "test" in test_file_json_in:
-        print("Please submit the test prediction file to CodaLab to get the results")
+        print("Run `python evaluate_test.py output/final_predictions/test_predictions.json` to get the test results")
         return 
 
     orig_data = json.load(open(test_file_json_in))

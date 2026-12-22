@@ -13,3 +13,6 @@ output
 checkpoints
 wandb
 *.json
+
+# released test-set annotations (CodaLab leaderboard closed)
+!dataset/test_gold.json

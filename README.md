@@ -9,12 +9,13 @@ Data and code for ACL 2022 paper "MultiHiertt: Numerical Reasoning over Multi Hi
 - huggingface transformers 4.18.0
 - run `pip install -r requirements.txt` to install rest of the dependencies 
 
-## Leaderboard
-- The leaderboard for the private test data is held on [CodaLab](https://codalab.lisn.upsaclay.fr/competitions/6738)
+## Test Set
+- **Update (Dec 2026):** Since CodaLab has shut down, the MultiHiertt leaderboard is no longer available. We have released the gold annotations of the test set in [`dataset/test_gold.json`](dataset/test_gold.json), so the test set can now be evaluated locally with the official scoring script (see [Evaluation](#evaluation)). Please do not use the test annotations for training or model selection.
 
 ## Main Files Structures
 ```shell
 dataset/
+    test_gold.json # gold annotations of the test set (released after the CodaLab leaderboard closed)
 training_configs/ & inference_configs/ # Configuration files for training and inference
 lightning_modules/: 
     models/ # Implementation for each module
@@ -28,6 +29,7 @@ checkpoint/
 convert_retriever_result.py # convert inference of Fact Retrieving & Question Type Classification Module into model input of Reasoning Modules.
 trainer.py
 evaluate.py
+evaluate_test.py # official test-set scorer (same scoring logic as the former CodaLab leaderboard)
 ```
 
 ## Dataset
@@ -44,8 +46,11 @@ The dataset is stored as json files [Download Link](https://drive.google.com/dri
   "program": the reasoning program;
   "text_evidence": the list of indices of gold supporting text facts;
   "table_evidence": the list of indices of gold supporting table facts;
+  "question_type": "arithmetic" or "span_selection";
 }
 ```
+
+The gold annotations of all 1,566 test examples are released in `dataset/test_gold.json`. Each entry contains the `uid` and the full `qa` field above, and can be joined with `test.json` via `uid`.
 
 ## MT2Net
 We provide the model checkpoints in [Hugging Face](https://huggingface.co/datasets/yilunzhao/MultiHiertt/tree/main). Download them (`*.ckpt`) into the directory `checkpoints`.
@@ -105,7 +110,14 @@ The prediction file with the following format will be generated in the directory
     ...
 ]
 ```
-For test set, Please zip the generated test prediction file `test_predictions.json` into `test_predictions.zip`; and submit `test_predictions.zip` to [CodaLab](https://codalab.lisn.upsaclay.fr/competitions/6738) to get the final score. Please exactly match the filename.
+To evaluate on the test set, run the official scoring script (the same scoring logic used by the former CodaLab leaderboard):
+```
+python evaluate_test.py output/final_predictions/test_predictions.json
+# use --gold to specify another path of test_gold.json
+```
+It reports Exact Match and F1 over all 1,566 test examples; every test `uid` must have a prediction. `predicted_program` is a list of program tokens ending with `EOF` (e.g., `["add(", "10689.0", "27132.0", ")", "EOF"]`), or an empty list `[]` for span answers or answer-only systems.
+
+**Note on answer-only predictions (e.g., LLM outputs without programs).** When `predicted_program` is empty for an arithmetic question, the scorer compares `predicted_ans` with the gold answer numerically. To stay consistent with the original leaderboard, we keep its original behavior: the minus sign of the predicted answer is dropped, and the tolerance is zero when the gold answer is 0. As a result, the 120 arithmetic questions whose gold answer is negative or zero can only be scored as correct when a `predicted_program` is provided, and answer-only predictions can reach at most 92.34 EM.
 
 ## Any Questions?
 For any issues or questions, kindly email us at: Yilun Zhao yilun.zhao@yale.edu.
