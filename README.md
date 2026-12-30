@@ -2,6 +2,19 @@
 Data and code for ACL 2022 paper "MultiHiertt: Numerical Reasoning over Multi Hierarchical Tabular and Textual Data"
 <https://aclanthology.org/2022.acl-long.454/>
 
+## News
+- **[2026-12-30] MultiHiertt-Verified is released and recommended for evaluation.** [MultiHiertt-Verified](MultiHiertt-Verified) is a reviewed version of the dev and test sets with a new scorer. We recommend it for all new evaluations.
+  - **Data:** 806 dev and 1,226 test questions. We removed questions with design flaws and corrected annotation errors in the rest. Every change is listed in [`changes.csv`](MultiHiertt-Verified/changes.csv).
+  - **Scorer:** it keeps minus signs and percentages, and can score answers submitted without programs.
+
+    ```
+    python MultiHiertt-Verified/evaluate_verified.py test_predictions.json --mode answer-only
+    ```
+
+  See the [MultiHiertt-Verified README](MultiHiertt-Verified/README.md) for the prediction format and scoring rules. Scores on the original and verified versions are not comparable, so please state which version you use.
+
+  The original test annotations and scorer remain in this repository unchanged, so that earlier results can be reproduced. The rest of this README describes the original release. Thanks to [Tuna Şahin](https://github.com/tunassahin) for reporting errors in the test annotations ([#6](https://github.com/psunlpgroup/MultiHiertt/issues/6)).
+
 ## Requirements
 - python 3.9.7
 - pytorch 1.10.2, 
@@ -9,13 +22,14 @@ Data and code for ACL 2022 paper "MultiHiertt: Numerical Reasoning over Multi Hi
 - huggingface transformers 4.18.0
 - run `pip install -r requirements.txt` to install rest of the dependencies 
 
-## Test Set
+## Original Test Set
 - **Update (Dec 2026):** Since CodaLab has shut down, the MultiHiertt leaderboard is no longer available. We have released the gold annotations of the test set in [`dataset/test_gold.json`](dataset/test_gold.json), so the test set can now be evaluated locally with the official scoring script (see [Evaluation](#evaluation)). Please do not use the test annotations for training or model selection.
 
 ## Main Files Structures
 ```shell
+MultiHiertt-Verified/ # reviewed dev and test sets with their own scorer (recommended for evaluation)
 dataset/
-    test_gold.json # gold annotations of the test set (released after the CodaLab leaderboard closed)
+    test_gold.json # original gold annotations of the test set (released after the CodaLab leaderboard closed)
 training_configs/ & inference_configs/ # Configuration files for training and inference
 lightning_modules/: 
     models/ # Implementation for each module
@@ -29,7 +43,7 @@ checkpoint/
 convert_retriever_result.py # convert inference of Fact Retrieving & Question Type Classification Module into model input of Reasoning Modules.
 trainer.py
 evaluate.py
-evaluate_test.py # official test-set scorer (same scoring logic as the former CodaLab leaderboard)
+evaluate_test.py # scorer for the original test set (same scoring logic as the former CodaLab leaderboard)
 ```
 
 ## Dataset
@@ -95,6 +109,8 @@ where `checkpoints/*_model.ckpt` can be replaced by the checkpoint path from tra
 
 
 ## Evaluation
+This section covers the original dev and test sets. To evaluate on MultiHiertt-Verified, use [its own scorer](MultiHiertt-Verified/README.md#evaluate-predictions).
+
 Run the following commands to get the prediction file for {Dev, Test} set (and the performance on the Dev set), respectively.
 ```
 python evaluate.py dataset/{test, dev}.json

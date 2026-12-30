@@ -16,3 +16,6 @@ wandb
 
 # released test-set annotations (CodaLab leaderboard closed)
 !dataset/test_gold.json
+
+# MultiHiertt-Verified evaluation data
+!MultiHiertt-Verified/dataset/*.json
